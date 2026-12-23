@@ -28,8 +28,8 @@ jobs:
           persist-credentials: false
       - name: Download jactionlint
         env:
-          # renovate: datasource=github-releases depName=jdx/jactionlint
-          JACTIONLINT_VERSION: v2.3.0
+          # renovate: datasource=github-releases depName=jdx/arbitre
+          JACTIONLINT_VERSION: v3.0.0
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           archive="jactionlint_${JACTIONLINT_VERSION#v}_linux_amd64.tar.gz"
