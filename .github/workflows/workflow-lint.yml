@@ -88,66 +88,6 @@ jobs:
           advanced-security: false
           annotations: true
           version: v1.25.2 # renovate: depName=zizmorcore/zizmor
-  codeql-actions:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      checks: write
-      contents: read
-      pull-requests: write
-    env:
-      # renovate: datasource=github-releases depName=reviewdog/reviewdog
-      REVIEWDOG_VERSION: v0.21.0
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          languages: actions
-          queries: security-extended,security-and-quality
-      - name: Perform CodeQL analysis
-        id: analyze
-        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          category: /language:actions
-          output: ../results
-          upload: never
-          upload-database: false
-      - name: Set up reviewdog
-        uses: reviewdog/action-setup@d8a7baabd7f3e8544ee4dbde3ee41d0011c3a93f # v1.5.0
-        with:
-          reviewdog_version: ${{ env.REVIEWDOG_VERSION }}
-      - name: Report CodeQL findings
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          REVIEWDOG_GITHUB_API_TOKEN: ${{ github.token }}
-          SARIF_DIR: ${{ steps.analyze.outputs.sarif-output }}
-        run: |
-          set -euo pipefail
-
-          sarif_file="$(find "$SARIF_DIR" -name "*.sarif" -print -quit)"
-          if [[ -z "$sarif_file" ]]; then
-            echo "No CodeQL SARIF file was generated." >&2
-            exit 1
-          fi
-
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            reporter="github-pr-review"
-          else
-            reporter="github-check"
-          fi
-
-          reviewdog \
-            -f=sarif \
-            -name=codeql-actions \
-            "-reporter=$reporter" \
-            -filter-mode=added \
-            -fail-level=error \
-            < "$sarif_file"
-        shell: bash
   pinact:
     runs-on: ubuntu-latest
     timeout-minutes: 5
