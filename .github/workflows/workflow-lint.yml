@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 permissions: {}
 jobs:
-  jactionlint:
+  arbitre:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -26,22 +26,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Download jactionlint
+      - name: Download arbitre
         env:
-          # renovate: datasource=github-releases depName=jdx/jactionlint
-          JACTIONLINT_VERSION: v2.3.0
-          GITHUB_TOKEN: ${{ github.token }}
+          # renovate: datasource=github-releases depName=jdx/arbitre
+          ARBITRE_VERSION: v3.1.0
         run: |
-          archive="jactionlint_${JACTIONLINT_VERSION#v}_linux_amd64.tar.gz"
-          curl -sSfL -H "Authorization: token $GITHUB_TOKEN" -o "/tmp/$archive" "https://github.com/jdx/jactionlint/releases/download/$JACTIONLINT_VERSION/$archive"
-          curl -sSfL -H "Authorization: token $GITHUB_TOKEN" -o /tmp/jactionlint_checksums.txt "https://github.com/jdx/jactionlint/releases/download/$JACTIONLINT_VERSION/jactionlint_${JACTIONLINT_VERSION#v}_checksums.txt"
-          (cd /tmp && grep "  $archive\$" jactionlint_checksums.txt | sha256sum -c -)
-          tar -xzf "/tmp/$archive" -C /tmp jactionlint
-          sudo install -m 0755 /tmp/jactionlint /usr/local/bin/jactionlint
-          jactionlint --version
+          cd "$(mktemp -d "$RUNNER_TEMP/arbitre.XXXXXX")"
+          archive="arbitre_${ARBITRE_VERSION#v}_linux_amd64.tar.gz"
+          checksums="arbitre_${ARBITRE_VERSION#v}_checksums.txt"
+          release_url="https://github.com/jdx/arbitre/releases/download/$ARBITRE_VERSION"
+          curl -fsSL -o "$archive" "$release_url/$archive"
+          curl -fsSL -o "$checksums" "$release_url/$checksums"
+          awk -v archive="$archive" '$2 == archive' "$checksums" | sha256sum -c -
+          tar -xzf "$archive" arbitre
+          ./arbitre --version
+          pwd >> "$GITHUB_PATH"
         shell: bash
       - name: Check workflow files
-        run: jactionlint --color
+        run: arbitre --color
         shell: bash
   ghalint:
     runs-on: ubuntu-latest
