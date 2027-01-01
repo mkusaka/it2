@@ -16,7 +16,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.10.1"
+          version: "0.14.0"
           enable-cache: true
       - name: Set up Python
         run: uv python install 3.11
@@ -42,7 +42,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.10.1"
+          version: "0.14.0"
           enable-cache: true
       - name: Set up Python
         run: uv python install ${{ matrix.python-version }}
@@ -64,7 +64,7 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.10.1"
+          version: "0.14.0"
           enable-cache: true
       - name: Set up Python
         run: uv python install 3.11
